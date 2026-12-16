@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시장 비교 대시보드</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #151b2d; background: #f5f6f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 28px 44px; }
+    .page { max-width: 1200px; margin: auto; }
+    .topbar { height: 116px; display: flex; align-items: flex-start; justify-content: space-between; }
+    .round { width: 92px; height: 92px; border: 1px solid #d9dce1; border-radius: 50%; background: #fff; color: #555; font-size: 35px; display: grid; place-items: center; box-shadow: 0 2px 8px #18223008; }
+    .mascot { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid #e1e3e7; font-size: 47px; }
+    .navrow { display: flex; align-items: center; gap: 12px; margin: 2px 0 28px; }
+    .navpill, .live { border: 1px solid #e1e3e8; background: #f0f1f4; border-radius: 32px; padding: 12px 22px; font-size: 21px; font-weight: 750; color: #4b5567; white-space: nowrap; }
+    button.navpill { cursor: pointer; font-family: inherit; }
+    .navpill.active { background: #13182a; border-color: #13182a; color: white; }
+    .live { margin-left: auto; border: 0; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; }
+    .refresh-select { border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; cursor: pointer; outline-offset: 3px; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 26px; }
+    .cards.single { grid-template-columns: 1fr; }
+    .card { min-width: 0; min-height: 214px; background: #fff; border: 1px solid #e4e7eb; border-radius: 30px; padding: 26px 30px 22px; box-shadow: 0 6px 26px #18223008; }
+    .card.soxl { border-left: 7px solid #dc5552; }
+    .card.soxs { border-left: 7px solid #3d65dc; }
+    .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #4b5567; font-size: 23px; }
+    .ticker { white-space: nowrap; }
+    .chartlink { color: #4b5567; text-decoration: none; background: #f0f1f4; border-radius: 14px; padding: 10px 15px; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .tickerbox { min-height: 104px; }
+    .tv-box, .tv-box .tradingview-widget-container, .tv-box .tradingview-widget-container__widget { width: 100%; height: 100%; }
+    .tv-box iframe { max-width: 100%; }
+    .panel { background: white; border: 1px solid #e4e7eb; border-radius: 32px; padding: 34px 42px 28px; box-shadow: 0 6px 26px #18223008; }
+    h1 { margin: 0 0 18px; font-size: 27px; color: #4b5567; }
+    .ranges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .range { border: 0; border-radius: 15px; padding: 11px 18px; background: #f0f1f4; color: #4b5567; font: inherit; font-size: 18px; font-weight: 750; }
+    .range.active { background: #13182a; color: white; }
+    .chart-tools { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
+    .tool { border: 0; border-radius: 15px; padding: 11px 17px; background: #f0f1f4; color: #4b5567; font: inherit; font-size: 18px; font-weight: 700; }
+    .chart { width: 100%; height: 500px; overflow: hidden; }
+    .note { margin: 10px 0 0; font-size: 13px; color: #858b96; }
+    @media (max-width: 720px) {
+      body { padding: 12px 12px 28px; }
+      .topbar { height: 86px; }
+      .round, .mascot { width: 64px; height: 64px; font-size: 30px; }
+      .navrow { gap: 7px; overflow-x: auto; margin-bottom: 16px; }
+      .navpill, .live { padding: 10px 12px; font-size: 15px; }
+      .live { margin-left: 0; }
+      .cards { gap: 10px; margin-bottom: 14px; }
+      .cards.single { grid-template-columns: 1fr; }
+      .card { padding: 16px 12px 10px; min-height: 180px; border-radius: 20px; }
+      .cardhead { display: block; font-size: 15px; }
+      .chartlink { display: inline-block; margin-top: 8px; padding: 6px 9px; font-size: 13px; }
+      .tickerbox { min-height: 105px; }
+      .panel { padding: 22px 16px; border-radius: 22px; }
+      h1 { font-size: 20px; }
+      .range, .tool { font-size: 14px; padding: 9px 11px; }
+      .ranges { gap: 6px; }
+      .chart { height: 410px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar" aria-label="대시보드">
+      <div class="round" aria-hidden="true">←</div>
+      <div class="mascot" aria-label="마스코트">☁️</div>
+      <div class="round" aria-hidden="true">•••</div>
+    </header>
+    <nav class="navrow" aria-label="시장 선택">
+      <button class="navpill" type="button" data-market="korea">🇰🇷 국장</button>
+      <button class="navpill" type="button" data-market="us">🇺🇸 미장</button>
+      <button class="navpill active" type="button" data-market="inverse">⚡ 속속대전</button>
+      <label class="live" for="refreshInterval">🔄 자동갱신
+        <select class="refresh-select" id="refreshInterval" aria-label="자동갱신 주기">
+          <option value="0">정지</option>
+          <option value="10000" selected>10초</option>
+          <option value="30000">30초</option>
+          <option value="60000">1분</option>
+        </select>
+      </label>
+    </nav>
+    <section class="cards" id="quoteCards" aria-label="현재 시세"></section>
+    <section class="panel">
+      <h1 id="chartTitle">⚔️ SOXL vs SOXS 일별 비교</h1>
+      <div class="ranges" role="group" aria-label="차트 기간">
+        <button class="range active" type="button" data-range="1m|60">1개월</button>
+        <button class="range" type="button" data-range="3m|60">3개월</button>
+        <button class="range" type="button" data-range="6m|1D">6개월</button>
+        <button class="range" type="button" data-range="12m|1D">1년</button>
+        <button class="range" type="button" data-range="3y|1W">3년</button>
+        <button class="range" type="button" data-range="all|1W">전체</button>
+      </div>
+      <div class="chart-tools" aria-label="차트 확대 축소">
+        <button class="tool" type="button" id="zoomOut" aria-label="축소">◀</button>
+        <button class="tool" type="button" id="zoomIn" aria-label="확대">▶</button>
+      </div>
+      <div class="chart tv-box" id="comparisonChart"></div>
+      <p class="note" id="chartNote">시세 및 차트 데이터 제공: TradingView.</p>
+    </section>
+  </main>
+  <script>
+    const chart = document.getElementById('comparisonChart');
+    const ranges = document.querySelectorAll('.range');
+    const quoteCards = document.getElementById('quoteCards');
+    const chartTitle = document.getElementById('chartTitle');
+    const chartNote = document.getElementById('chartNote');
+    const markets = {
+      inverse: {
+        title: '⚔️ SOXL vs SOXS 일별 비교', scale: 'Normal',
+        note: '시세 및 차트 데이터 제공: TradingView. SOXL과 SOXS 가격 흐름을 함께 표시합니다.',
+        quotes: [
+          { name: '🔥 SOXL (3배 롱)', symbol: 'AMEX:SOXL', color: '#dc5552' },
+          { name: '❄️ SOXS (3배 숏)', symbol: 'AMEX:SOXS', color: '#3d65dc' }
+        ], compare: { symbol: 'AMEX:SOXS', color: 'rgba(61,101,220,1)' }
+      },
+      korea: {
+        title: '⚔️ 코스피 vs 코스닥 일별 비교', scale: 'Percentage',
+        note: '두 지수의 기준 시점 대비 변동률을 비교합니다. 시세 데이터 제공: TradingView.',
+        quotes: [
+          { name: '🇰🇷 코스피', symbol: 'KRX:KOSPI', color: '#dc5552' },
+          { name: '🇰🇷 코스닥', symbol: 'KRX:KOSDAQ', color: '#3d65dc' }
+        ], compare: { symbol: 'KRX:KOSDAQ', color: 'rgba(61,101,220,1)' }
+      },
+      us: {
+        title: '🇺🇸 Nasdaq-100 Index', scale: 'Normal',
+        note: 'TradingView Nasdaq-100 Index (NDX) 차트입니다. 시세 데이터 제공: TradingView.',
+        quotes: [
+          { name: '🇺🇸 Nasdaq-100 Index (NDX)', symbol: 'NASDAQ:NDX', color: '#3d65dc' }
+        ], compare: null
+      }
+    };
+    let currentMarket = 'inverse';
+    let currentRange = '1m|60';
+    function renderQuotes() {
+      const quotes = markets[currentMarket].quotes;
+      quoteCards.classList.toggle('single', quotes.length === 1);
+      quoteCards.innerHTML = quotes.map((quote, index) => `
+        <article class="card" style="border-left:7px solid ${quote.color}">
+          <div class="cardhead"><span class="ticker">${quote.name}</span><a class="chartlink" href="https://www.tradingview.com/symbols/${quote.symbol.replace(':', '-')}/" target="_blank" rel="noopener">📊 차트 ›</a></div>
+          <div class="tickerbox tv-box" data-quote-index="${index}"></div>
+        </article>`).join('');
+      quotes.forEach((quote, index) => loadQuote(index, quote));
+    }
+    function loadChart(range) {
+      currentRange = range;
+      const [period, interval] = range.split('|');
+      const market = markets[currentMarket];
+      const container = document.createElement('div');
+      container.className = 'tradingview-widget-container';
+      container.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
+      const script = document.createElement('script');
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
+      script.async = true;
+      script.type = 'text/javascript';
+      const config = {
+        symbols: [[market.quotes[0].name, market.quotes[0].symbol + '|' + interval]],
+        chartOnly: true, width: '100%', height: '100%', locale: 'kr', colorTheme: 'light', autosize: true,
+        showVolume: false, showMA: false, hideDateRanges: true, hideMarketStatus: true, hideSymbolLogo: true,
+        scalePosition: 'right', scaleMode: market.scale, fontSize: '12', noTimeScale: false, valuesTracking: '1',
+        changeMode: 'price-only', chartType: 'line', lineWidth: 2,
+        dateRanges: [period + '|' + interval], dateFormat: 'yyyy-MM-dd', timeHoursFormat: '24-hours'
+      };
+      if (market.compare) config.compareSymbol = { symbol: market.compare.symbol, lineColor: market.compare.color, lineWidth: 2 };
+      script.text = JSON.stringify(config);
+      container.appendChild(script);
+      chart.replaceChildren(container);
+      chartTitle.textContent = market.title;
+      chartNote.textContent = market.note;
+    }
+    function loadQuote(index, quote) {
+      const host = quoteCards.querySelector(`[data-quote-index="${index}"]`);
+      if (!host) return;
+      const container = document.createElement('div');
+      container.className = 'tradingview-widget-container';
+      container.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
+      const script = document.createElement('script');
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-info.js';
+      script.async = true;
+      script.type = 'text/javascript';
+      script.text = JSON.stringify({ symbol: quote.symbol, width: '100%', locale: 'kr', colorTheme: 'light', isTransparent: true });
+      container.appendChild(script);
+      host.replaceChildren(container);
+    }
+    document.querySelectorAll('.navpill').forEach(button => button.addEventListener('click', () => {
+      currentMarket = button.dataset.market;
+      document.querySelectorAll('.navpill').forEach(item => item.classList.toggle('active', item === button));
+      renderQuotes();
+      loadChart(currentRange);
+    }));
+    ranges.forEach(button => button.addEventListener('click', () => {
+      ranges.forEach(item => item.classList.toggle('active', item === button));
+      loadChart(button.dataset.range);
+    }));
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      const sequence = ['1m|60', '3m|60', '6m|1D', '12m|1D', '3y|1W', 'all|1W'];
+      const index = sequence.indexOf(currentRange);
+      const target = sequence[Math.max(0, index - 1)];
+      const button = [...ranges].find(item => item.dataset.range === target);
+      button?.click();
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      const sequence = ['1m|60', '3m|60', '6m|1D', '12m|1D', '3y|1W', 'all|1W'];
+      const index = sequence.indexOf(currentRange);
+      const target = sequence[Math.min(sequence.length - 1, index + 1)];
+      const button = [...ranges].find(item => item.dataset.range === target);
+      button?.click();
+    });
+    let refreshTimer = null;
+    function setRefreshInterval(milliseconds) {
+      if (refreshTimer !== null) window.clearInterval(refreshTimer);
+      refreshTimer = null;
+      if (milliseconds > 0) {
+        refreshTimer = window.setInterval(() => {
+          markets[currentMarket].quotes.forEach((quote, index) => loadQuote(index, quote));
+          loadChart(currentRange);
+        }, milliseconds);
+      }
+    }
+    document.getElementById('refreshInterval').addEventListener('change', event => {
+      setRefreshInterval(Number(event.target.value));
+    });
+    renderQuotes();
+    loadChart(currentRange);
+    setRefreshInterval(Number(document.getElementById('refreshInterval').value));
+  </script>
+</body>
+</html>
