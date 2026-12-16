@@ -9,10 +9,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; padding: clamp(12px, 2.2vw, 28px) clamp(10px, 2.5vw, 28px) clamp(24px, 4vw, 44px); overflow-x: hidden; }
     .page { max-width: 1200px; margin: auto; }
-    .topbar { height: clamp(76px, 9.5vw, 116px); display: flex; align-items: flex-start; justify-content: space-between; }
-    .round { width: clamp(56px, 7.7vw, 92px); height: clamp(56px, 7.7vw, 92px); border: 1px solid #d9dce1; border-radius: 50%; background: #fff; color: #555; font-size: clamp(26px, 3vw, 35px); display: grid; place-items: center; box-shadow: 0 2px 8px #18223008; }
-    .mascot { width: clamp(56px, 7.7vw, 92px); height: clamp(56px, 7.7vw, 92px); display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid #e1e3e7; font-size: clamp(30px, 4vw, 47px); }
-    .navrow { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(6px, 1.1vw, 12px); margin: 2px 0 clamp(14px, 2.4vw, 28px); }
+    .navrow { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(6px, 1.1vw, 12px); margin: 0 0 clamp(14px, 2.4vw, 28px); }
     .navpill, .live { border: 1px solid #e1e3e8; background: #f0f1f4; border-radius: 32px; padding: clamp(8px, 1.1vw, 12px) clamp(10px, 1.8vw, 22px); font-size: clamp(14px, 1.75vw, 21px); font-weight: 750; color: #4b5567; white-space: nowrap; }
     button.navpill { cursor: pointer; font-family: inherit; }
     .navpill.active { background: #13182a; border-color: #13182a; color: white; }
@@ -40,8 +37,6 @@
     .note { margin: 10px 0 0; font-size: 13px; color: #858b96; }
     @media (max-width: 720px) {
       body { padding: 12px 12px 28px; }
-      .topbar { height: 86px; }
-      .round, .mascot { width: 64px; height: 64px; font-size: 30px; }
       .navrow { gap: 7px; flex-wrap: wrap; overflow: visible; margin-bottom: 16px; }
       .navpill, .live { padding: 9px 11px; font-size: 14px; }
       .live { margin-left: auto; }
@@ -61,8 +56,6 @@
     }
     @media (max-width: 380px) {
       body { padding: 10px 9px 24px; }
-      .topbar { height: 76px; }
-      .round, .mascot { width: 56px; height: 56px; font-size: 26px; }
       .navrow { gap: 6px; }
       .navpill, .live { padding: 8px 9px; font-size: 13px; }
       .card { padding: 14px 12px 12px; }
@@ -76,11 +69,6 @@
 </head>
 <body>
   <main class="page">
-    <header class="topbar" aria-label="대시보드">
-      <div class="round" aria-hidden="true">←</div>
-      <div class="mascot" aria-label="마스코트">☁️</div>
-      <div class="round" aria-hidden="true">•••</div>
-    </header>
     <nav class="navrow" aria-label="시장 선택">
       <button class="navpill" type="button" data-market="korea">🇰🇷 국장</button>
       <button class="navpill" type="button" data-market="us">🇺🇸 미장</button>
